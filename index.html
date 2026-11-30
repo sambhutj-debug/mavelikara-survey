@@ -136,16 +136,22 @@
             }
         }
 
-        function calculateTotal() {
+        function getTotalPercentage() {
             const fields = ["nair", "ezhava", "scst", "muslim", "christian", "otherHindus"];
             let total = 0;
             fields.forEach(id => {
                 total += parseFloat(document.getElementById(id).value) || 0;
             });
-            total = Math.round(total * 10) / 10;
+            return Math.round(total * 10) / 10;
+        }
+
+        function calculateTotal() {
+            const total = getTotalPercentage();
             const badge = document.getElementById("totalBadge");
             badge.textContent = `Total: ${total}%`;
-            if (total === 100) {
+            if (total > 100) {
+                badge.className = "text-xs font-bold px-2.5 py-1 rounded bg-red-100 text-red-800";
+            } else if (total === 100) {
                 badge.className = "text-xs font-bold px-2.5 py-1 rounded bg-green-100 text-green-800";
             } else {
                 badge.className = "text-xs font-bold px-2.5 py-1 rounded bg-yellow-100 text-yellow-800";
@@ -156,6 +162,14 @@
             e.preventDefault();
             const btn = document.getElementById("submitBtn");
             const status = document.getElementById("statusMessage");
+            const total = getTotalPercentage();
+
+            // Check if total exceeds 100%
+            if (total > 100) {
+                status.textContent = `Error: Total percentage is ${total}%. It cannot exceed 100%!`;
+                status.className = "mt-4 text-center text-sm font-bold text-red-600 block";
+                return;
+            }
             
             btn.disabled = true;
             btn.textContent = "Submitting...";
