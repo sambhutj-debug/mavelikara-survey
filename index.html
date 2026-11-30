@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mavelikara Lok Sabha - Booth Survey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen py-8 px-4">
+    <div class="max-w-xl mx-auto bg-white p-6 md:p-8 rounded-xl shadow-md">
+        <h1 class="text-2xl font-bold text-gray-800 mb-2">Booth Survey Data Entry</h1>
+        <p class="text-sm text-gray-500 mb-6">Mavelikara Lok Sabha Constituency</p>
+
+        <form id="surveyForm" class="space-y-4">
+            <!-- FA Name -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Field Assistant (FA) Name *</label>
+                <input type="text" id="faName" required placeholder="Enter your name"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 border focus:border-blue-500 focus:ring-blue-500">
+            </div>
+
+            <!-- Lok Sabha (Fixed) -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Lok Sabha Constituency</label>
+                <input type="text" id="lokSabha" value="Mavelikara" readonly
+                    class="mt-1 block w-full rounded-md bg-gray-100 border-gray-300 text-gray-600 p-2.5 border cursor-not-allowed">
+            </div>
+
+            <!-- Assembly Dropdown -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Assembly Constituency *</label>
+                <select id="assembly" required onchange="updateLocalBodies()"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 border bg-white focus:border-blue-500 focus:ring-blue-500">
+                    <option value="">-- Select Assembly --</option>
+                    <option value="Changanassery">Changanassery</option>
+                    <option value="Kuttanad">Kuttanad</option>
+                    <option value="Mavelikara">Mavelikara</option>
+                    <option value="Chengannur">Chengannur</option>
+                    <option value="Kunnathur">Kunnathur</option>
+                    <option value="Kottarakkara">Kottarakkara</option>
+                    <option value="Pathanapuram">Pathanapuram</option>
+                </select>
+            </div>
+
+            <!-- Local Body Dropdown -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Local Body (Panchayat / Municipality) *</label>
+                <select id="localBody" required
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 border bg-white focus:border-blue-500 focus:ring-blue-500">
+                    <option value="">-- First Select Assembly --</option>
+                </select>
+            </div>
+
+            <!-- Booth Number -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Booth Number *</label>
+                <input type="number" id="boothNumber" required placeholder="e.g. 142"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5 border focus:border-blue-500 focus:ring-blue-500">
+            </div>
+
+            <hr class="my-4">
+            <div class="flex justify-between items-center">
+                <h2 class="text-md font-semibold text-gray-800">Community Percentage (%)</h2>
+                <span id="totalBadge" class="text-xs font-bold px-2.5 py-1 rounded bg-gray-200 text-gray-700">Total: 0%</span>
+            </div>
+
+            <!-- Community Inputs -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Nair % *</label>
+                    <input type="number" step="0.1" min="0" max="100" id="nair" required value="0" oninput="calculateTotal()"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Ezhava % *</label>
+                    <input type="number" step="0.1" min="0" max="100" id="ezhava" required value="0" oninput="calculateTotal()"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">SC/ST % *</label>
+                    <input type="number" step="0.1" min="0" max="100" id="scst" required value="0" oninput="calculateTotal()"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Muslim % *</label>
+                    <input type="number" step="0.1" min="0" max="100" id="muslim" required value="0" oninput="calculateTotal()"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Christian % *</label>
+                    <input type="number" step="0.1" min="0" max="100" id="christian" required value="0" oninput="calculateTotal()"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Other Hindus % *</label>
+                    <input type="number" step="0.1" min="0" max="100" id="otherHindus" required value="0" oninput="calculateTotal()"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                </div>
+            </div>
+
+            <button type="submit" id="submitBtn"
+                class="w-full bg-blue-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-200 mt-6">
+                Submit Survey Data
+            </button>
+        </form>
+
+        <div id="statusMessage" class="mt-4 text-center text-sm font-medium hidden"></div>
+    </div>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyVxBOgPjJ7FVCA77ospZePa5aTkYjG8hx66A_z2Ty3QExik8iNTuKkV_q-0DybvUUE/exec";
+
+        // Mavelikara Lok Sabha -> 7 Assemblies -> Local Bodies
+        const localBodiesData = {
+            "Changanassery": ["Changanassery Municipality", "Kangazha", "Karukachal", "Kurichy", "Madappally", "Nedumkunnam", "Paippad", "Thrikkodithanam", "Vazhappally", "Vellavoor"],
+            "Kuttanad": ["Champakulam", "Edathua", "Kainakary", "Kavalam", "Muttar", "Nedumudi", "Neelamperoor", "Pulincunnoo", "Ramankary", "Thakazhy", "Thalavady", "Veliyanad"],
+            "Mavelikara": ["Mavelikara Municipality", "Bharanikkavu", "Chunakkara", "Mavelikara Thamarakkulam", "Mavelikara Thekkekara", "Nooranad", "Palamel", "Thazhakara", "Vallikunnam"],
+            "Chengannur": ["Chengannur Municipality", "Ala", "Budhanoor", "Chennithala-Thripperumthura", "Cheriyanad", "Mannar", "Mulakuzha", "Pandanad", "Puliyoor", "Thiruvanvandoor", "Venmoney"],
+            "Kunnathur": ["East Kallada", "Kunnathur", "Munroethuruth", "Mynagappally", "Pavithreswaram", "Poruvazhy", "Sasthamcotta", "Sooranad North", "Sooranad South", "West Kallada"],
+            "Kottarakkara": ["Kottarakkara Municipality", "Ezhukone", "Kareepra", "Kulakkada", "Mylom", "Neduvathoor", "Pooyappally", "Ummannoor", "Veliyam", "Vettikavala"],
+            "Pathanapuram": ["Melila", "Pattazhy", "Pattazhy Vadakkekara", "Pathanapuram", "Piravanthoor", "Thalavoor", "Vilakkudy"]
+        };
+
+        function updateLocalBodies() {
+            const assembly = document.getElementById("assembly").value;
+            const localBodySelect = document.getElementById("localBody");
+            localBodySelect.innerHTML = '<option value="">-- Select Local Body --</option>';
+
+            if (assembly && localBodiesData[assembly]) {
+                localBodiesData[assembly].forEach(lb => {
+                    const option = document.createElement("option");
+                    option.value = lb;
+                    option.textContent = lb;
+                    localBodySelect.appendChild(option);
+                });
+            }
+        }
+
+        function calculateTotal() {
+            const fields = ["nair", "ezhava", "scst", "muslim", "christian", "otherHindus"];
+            let total = 0;
+            fields.forEach(id => {
+                total += parseFloat(document.getElementById(id).value) || 0;
+            });
+            total = Math.round(total * 10) / 10;
+            const badge = document.getElementById("totalBadge");
+            badge.textContent = `Total: ${total}%`;
+            if (total === 100) {
+                badge.className = "text-xs font-bold px-2.5 py-1 rounded bg-green-100 text-green-800";
+            } else {
+                badge.className = "text-xs font-bold px-2.5 py-1 rounded bg-yellow-100 text-yellow-800";
+            }
+        }
+
+        document.getElementById("surveyForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const btn = document.getElementById("submitBtn");
+            const status = document.getElementById("statusMessage");
+            
+            btn.disabled = true;
+            btn.textContent = "Submitting...";
+            status.classList.add("hidden");
+
+            const payload = {
+                faName: document.getElementById("faName").value,
+                lokSabha: document.getElementById("lokSabha").value,
+                assembly: document.getElementById("assembly").value,
+                localBody: document.getElementById("localBody").value,
+                boothNumber: document.getElementById("boothNumber").value,
+                nair: document.getElementById("nair").value,
+                ezhava: document.getElementById("ezhava").value,
+                scst: document.getElementById("scst").value,
+                muslim: document.getElementById("muslim").value,
+                christian: document.getElementById("christian").value,
+                otherHindus: document.getElementById("otherHindus").value
+            };
+
+            fetch(SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                status.textContent = "Data saved successfully to Google Sheet!";
+                status.className = "mt-4 text-center text-sm font-medium text-green-600 block";
+                document.getElementById("boothNumber").value = "";
+                ["nair", "ezhava", "scst", "muslim", "christian", "otherHindus"].forEach(id => {
+                    document.getElementById(id).value = "0";
+                });
+                calculateTotal();
+            })
+            .catch(error => {
+                status.textContent = "Error submitting data. Please try again.";
+                status.className = "mt-4 text-center text-sm font-medium text-red-600 block";
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.textContent = "Submit Survey Data";
+            });
+        });
+    </script>
+</body>
+</html>
